@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Login - FCEFyN Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  background:#0b1220;
+  color:#e5e7eb;
+  font-family: system-ui;
+}
+.box {
+  max-width:360px;
+  margin:80px auto;
+  background:#111827;
+  padding:20px;
+  border-radius:10px;
+}
+input, button {
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:6px;
+  border:none;
+}
+button { background:#2563eb; color:white; }
+</style>
+</head>
+
+<body>
+<div class="box">
+  <h2>FCEFyN Planner</h2>
+  <input id="email" type="email" placeholder="Email">
+  <input id="pass" type="password" placeholder="Contraseña">
+  <button id="loginBtn">Ingresar</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged }
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA0i7hkXi5C-x3UwAEsh6FzRFqrFE5jpd8",
+  authDomain: "fcefyn-planner.firebaseapp.com",
+  projectId: "fcefyn-planner",
+  storageBucket: "fcefyn-planner.firebasestorage.app",
+  messagingSenderId: "713668406730",
+  appId: "1:713668406730:web:f41c459641bfdce0cd7333"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// Si ya está logueado → app
+onAuthStateChanged(auth, user => {
+  if (user) window.location.href = "app.html";
+});
+
+// Login
+document.getElementById("loginBtn").onclick = () => {
+  signInWithEmailAndPassword(auth, email.value, pass.value)
+    .then(() => window.location.href = "app.html")
+    .catch(e => alert(e.message));
+};
+</script>
+</body>
+</html>

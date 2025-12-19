@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Panel de administración — FCEFyN Planner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root{
+      --bg: #020617;
+      --bg-card: #0b1120;
+      --bg-card-2: #111827;
+      --border: #1f2937;
+      --accent: #2563eb;
+      --accent2: #1d4ed8;
+      --accent-soft: rgba(37,99,235,0.12);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --shadow: 0 10px 30px rgba(0,0,0,.65);
+    }
+    *{box-sizing:border-box;}
+
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:var(--bg);
+      color:var(--text-main);
+    }
+
+    .layout{
+      display:flex;
+      min-height:100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar{
+      width:240px;
+      background:linear-gradient(180deg,#020617,#020617);
+      border-right:1px solid var(--border);
+      padding:1rem .9rem;
+      position:sticky;
+      top:0;
+      height:100vh;
+    }
+    .sidebar-title{
+      font-weight:700;
+      margin-bottom:1rem;
+      font-size:1.05rem;
+      letter-spacing:.2px;
+    }
+    .sidebar-sub{
+      font-size:.8rem;
+      color:var(--text-muted);
+      margin-bottom:1.1rem;
+      line-height:1.35;
+    }
+    .nav-section{
+      font-size:.78rem;
+      text-transform:uppercase;
+      color:var(--text-muted);
+      margin:.9rem 0 .45rem;
+      letter-spacing:.6px;
+    }
+    .nav-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:.55rem .6rem;
+      border-radius:10px;
+      cursor:pointer;
+      color:var(--text-main);
+      font-size:.92rem;
+      border:1px solid transparent;
+      background:transparent;
+      user-select:none;
+    }
+    .nav-item:hover{
+      border-color:rgba(31,41,55,.8);
+      background:rgba(17,24,39,.35);
+    }
+    .nav-item.active{
+      background:linear-gradient(90deg, rgba(37,99,235,.22), rgba(2,6,23,.25));
+      border:1px solid rgba(37,99,235,.35);
+      box-shadow:0 10px 24px rgba(37,99,235,.12);
+    }
+    .nav-badge{
+      background:#111827;
+      border-radius:999px;
+      padding:.08rem .5rem;
+      font-size:.8rem;
+      color:var(--text-muted);
+      border:1px solid rgba(31,41,55,.8);
+    }
+
+    /* MAIN */
+    .main{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      min-width:0;
+    }
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:.9rem 1.4rem;
+      border-bottom:1px solid var(--border);
+      background:linear-gradient(90deg,#020617,#0b1120);
+      position:sticky;
+      top:0;
+      z-index:5;
+    }
+    .topbar-title{
+      font-size:1.05rem;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .topbar-right{
+      display:flex;
+      align-items:center;
+      gap:.6rem;
+      font-size:.85rem;
+    }
+    .topbar-email{
+      padding:.25rem .6rem;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#020617;
+      color:var(--text-muted);
+      max-width:240px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    /* BUTTONS */
+    .btn{
+      border:none;
+      border-radius:10px;
+      padding:.45rem .9rem;
+      font-size:.9rem;
+      cursor:pointer;
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); filter: brightness(1.04); }
+    .btn:active{ transform: translateY(0px); }
+
+    .btn-blue{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff; box-shadow:0 10px 22px rgba(37,99,235,.18);}
+    .btn-gray{background:#4b5563;color:#fff;}
+    .btn-outline{background:transparent;color:var(--text-main);border:1px solid var(--border);}
+    .btn-danger{background:var(--danger);color:#fff;}
+    .btn-ok{background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.35); color:#bbf7d0;}
+    .btn-warn{background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.35); color:#fde68a;}
+
+    .content{
+      padding:1.2rem 1.5rem 2rem;
+      display:flex;
+      flex-direction:column;
+      gap:1rem;
+      min-width:0;
+    }
+
+    /* METRICS */
+    .cards-row{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:1rem;
+    }
+    .card{
+      background:var(--bg-card);
+      border-radius:14px;
+      padding:1rem;
+      border:1px solid var(--border);
+      box-shadow: var(--shadow);
+      min-width:0;
+    }
+    .card-title{
+      font-size:.95rem;
+      font-weight:700;
+      margin-bottom:.35rem;
+    }
+    .metric-main{
+      font-size:1.55rem;
+      font-weight:800;
+      margin:.15rem 0;
+      letter-spacing:.2px;
+    }
+    .metric-sub{
+      font-size:.86rem;
+      color:var(--text-muted);
+    }
+
+    /* SECTION CONTAINERS */
+    .section-wrap{
+      display:none;
+      flex-direction:column;
+      gap:1rem;
+      min-width:0;
+    }
+    .section-wrap.active{
+      display:flex;
+    }
+
+    /* TABLE */
+    .card-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:.6rem;
+      gap:.6rem;
+      flex-wrap:wrap;
+    }
+    .card-header h2{
+      margin:0;
+      font-size:1rem;
+      font-weight:800;
+      letter-spacing:.15px;
+    }
+
+    .table-wrap{
+      overflow-x:auto;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:#020617;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:.85rem;
+    }
+    thead{
+      background:#020617;
+    }
+    th,td{
+      padding:.55rem .65rem;
+      border-bottom:1px solid rgba(31,41,55,.5);
+      white-space:nowrap;
+      vertical-align:middle;
+    }
+    th{
+      text-align:left;
+      color:var(--text-muted);
+      font-weight:600;
+      font-size:.78rem;
+      letter-spacing:.35px;
+      text-transform:uppercase;
+    }
+    tbody tr:nth-child(2n){
+      background:rgba(17,24,39,.35);
+    }
+
+    /* USERS CARDS */
+    .users-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:1rem;
+    }
+    .user-card{
+      background:linear-gradient(180deg, rgba(17,24,39,.78), rgba(2,6,23,.75));
+      border:1px solid rgba(31,41,55,.9);
+      border-radius:14px;
+      padding:1rem;
+      box-shadow:0 12px 28px rgba(0,0,0,.6);
+      min-width:0;
+      position:relative;
+      overflow:hidden;
+    }
+    .user-card::before{
+      content:"";
+      position:absolute;
+      inset:-80px -120px auto auto;
+      width:220px;
+      height:220px;
+      background:radial-gradient(circle at 30% 30%, rgba(37,99,235,.22), transparent 60%);
+      transform: rotate(12deg);
+      pointer-events:none;
+    }
+    .user-top{
+      display:flex;
+      justify-content:space-between;
+      gap:.8rem;
+      align-items:flex-start;
+      margin-bottom:.6rem;
+    }
+    .user-email{
+      font-weight:800;
+      font-size:.95rem;
+      letter-spacing:.2px;
+      max-width:100%;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .user-name{
+      color:var(--text-muted);
+      font-size:.86rem;
+      margin-top:.15rem;
+      max-width:100%;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      padding:.2rem .55rem;
+      border-radius:999px;
+      border:1px solid rgba(31,41,55,.9);
+      background:rgba(2,6,23,.6);
+      color:var(--text-muted);
+      font-size:.78rem;
+      white-space:nowrap;
+      flex:0 0 auto;
+    }
+    .pill.admin{ border-color: rgba(37,99,235,.45); color:#bfdbfe; background: rgba(37,99,235,.12); }
+    .pill.student{ border-color: rgba(31,41,55,.9); color:#e5e7eb; }
+    .pill.susp{ border-color: rgba(239,68,68,.45); color:#fecaca; background: rgba(239,68,68,.10); }
+
+    .user-row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:.6rem;
+      margin-top:.8rem;
+    }
+    .user-field{
+      background:rgba(2,6,23,.55);
+      border:1px solid rgba(31,41,55,.85);
+      border-radius:12px;
+      padding:.6rem .7rem;
+      min-width:0;
+    }
+    .user-field label{
+      display:block;
+      font-size:.74rem;
+      color:var(--text-muted);
+      margin-bottom:.25rem;
+      letter-spacing:.3px;
+      text-transform:uppercase;
+    }
+    .user-field .value{
+      font-size:.88rem;
+      color:var(--text-main);
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .user-actions{
+      display:flex;
+      gap:.5rem;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      margin-top:.9rem;
+    }
+    select{
+      width:100%;
+      padding:.45rem .55rem;
+      border-radius:10px;
+      border:1px solid rgba(31,41,55,.85);
+      background:#020617;
+      color:var(--text-main);
+      font-size:.88rem;
+      outline:none;
+    }
+
+    /* modal */
+    .modal-bg{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.65);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:40;
+      padding:1rem;
+    }
+    .modal{
+      width:720px;
+      max-width:100%;
+      max-height:95vh;
+      overflow-y:auto;
+      background:#020617;
+      border-radius:14px;
+      border:1px solid var(--border);
+      box-shadow:0 20px 60px rgba(0,0,0,.9);
+      padding:1rem 1.2rem 1.2rem;
+    }
+    .modal h3{
+      margin-top:0;
+      margin-bottom:.8rem;
+      font-size:1rem;
+    }
+    .modal-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:.6rem .7rem;
+      margin-bottom:.4rem;
+    }
+    label{
+      font-size:.8rem;
+      color:var(--text-muted);
+      display:block;
+      margin-bottom:.15rem;
+    }
+    input,textarea{
+      width:100%;
+      padding:.45rem .55rem;
+      border-radius:10px;
+      border:1px solid rgba(31,41,55,.85);
+      background:#020617;
+      color:var(--text-main);
+      font-size:.88rem;
+      outline:none;
+    }
+    textarea{
+      resize:vertical;
+      min-height:70px;
+    }
+    .muted{
+      font-size:.78rem;
+      color:var(--text-muted);
+    }
+    .modal-footer{
+      margin-top:1rem;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:.5rem;
+      flex-wrap:wrap;
+    }
+    .modal-footer-right{
+      display:flex;
+      gap:.5rem;
+    }
+
+    /* chips */
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:.4rem;
+      padding:.22rem .55rem;
+      border-radius:999px;
+      background:#0b1120;
+      border:1px solid rgba(31,41,55,.9);
+      font-size:.8rem;
+      margin:.15rem .2rem .15rem 0;
+    }
+    .chip-remove{
+      cursor:pointer;
+      opacity:.75;
+    }
+
+    @media(max-width:1100px){
+      .users-grid{grid-template-columns:1fr;}
+    }
+    @media(max-width:900px){
+      .layout{flex-direction:column;}
+      .sidebar{width:100%;border-right:none;border-bottom:1px solid var(--border); height:auto; position:relative;}
+      .cards-row{grid-template-columns:1fr;}
+      .modal{width:100%;}
+    }
+  </style>
+</head>
+
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">FCEFyN Planner</div>
+    <div class="sidebar-sub">
+      Panel Admin — gestión de usuarios y carga de horarios para que los estudiantes armen su agenda.
+    </div>
+
+    <div class="nav-section">Secciones</div>
+
+    <div class="nav-item active" id="navUsers" data-section="users">
+      <span>Usuarios</span>
+      <span class="nav-badge" id="badgeUsers">0</span>
+    </div>
+
+    <div class="nav-item" id="navSections" data-section="sections">
+      <span>Horarios de materias</span>
+      <span class="nav-badge" id="badgeSections">0</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title" id="topbarTitle">Panel de administración — Usuarios</div>
+      <div class="topbar-right">
+        <div id="adminEmail" class="topbar-email">—</div>
+        <button class="btn btn-outline" id="btnLogout">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- METRICS (siempre visibles, no rompe nada) -->
+      <div class="cards-row">
+        <div class="card">
+          <div class="card-title">Usuarios</div>
+          <div class="metric-main" id="metricUsersTotal">0</div>
+          <div class="metric-sub" id="metricUsersDetail">Admin: 0 · Estudiantes: 0 · Suspendidos: 0</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Horarios cargados</div>
+          <div class="metric-main" id="metricSectionsTotal">0</div>
+          <div class="metric-sub" id="metricSectionsDetail">Materias distintas: 0</div>
+        </div>
+      </div>
+
+      <!-- SECTION: USERS -->
+      <div id="section-users" class="section-wrap active">
+        <div class="card">
+          <div class="card-header">
+            <h2>Usuarios</h2>
+            <div class="muted">Rol, suspensión por minutos y quitar suspensión</div>
+          </div>
+          <div id="usersCards" class="users-grid"></div>
+        </div>
+      </div>
+
+      <!-- SECTION: SECTIONS -->
+      <div id="section-sections" class="section-wrap">
+        <div class="card">
+          <div class="card-header">
+            <h2>Horarios de materias / comisiones</h2>
+            <button class="btn btn-blue" id="btnNewSection">+ Nuevo horario</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Materia</th>
+                  <th>Comisión</th>
+                  <th>Día</th>
+                  <th>Horario</th>
+                  <th>Sede</th>
+                  <th>Aula</th>
+                  <th>Docentes</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="sectionsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL HORARIO -->
+<div class="modal-bg" id="sectionModalBg">
+  <div class="modal">
+    <h3 id="sectionModalTitle">Nuevo horario</h3>
+
+    <div class="modal-grid">
+      <div>
+        <label>Materia</label>
+        <input id="secSubject" placeholder="Ej: Análisis Matemático 2">
+      </div>
+      <div>
+        <label>Comisión</label>
+        <input id="secCommission" placeholder="Ej: 2.2">
+      </div>
+      <div>
+        <label>Carrera (opcional)</label>
+        <input id="secDegree" placeholder="Ej: Ing. Civil">
+      </div>
+      <div>
+        <label>Aula</label>
+        <input id="secRoom" placeholder="Ej: 109">
+      </div>
+      <div>
+        <label>Sede (por defecto)</label>
+        <select id="secCampus">
+          <option value="">—</option>
+          <option value="Ciudad Universitaria">Ciudad Universitaria</option>
+          <option value="Centro">Centro</option>
+          <option value="Virtual sincrónica">Virtual sincrónica</option>
+        </select>
+      </div>
+      <div>
+        <label>Correo jefe de cátedra</label>
+        <input id="secHeadEmail" type="email" placeholder="correo@fcefyn.unc.edu.ar">
+      </div>
+    </div>
+
+    <div class="modal-grid">
+      <div>
+        <label>Titular</label>
+        <input id="secTitular" placeholder="Nombre del titular">
+      </div>
+      <div>
+        <label>Agregar docente / asistente / adjunto</label>
+        <div style="display:flex; gap:.4rem;">
+          <input id="docenteName" placeholder="Nombre">
+          <select id="docenteRole" style="max-width:150px;">
+            <option value="Docente">Docente</option>
+            <option value="Asistente">Asistente</option>
+            <option value="Adjunto">Adjunto</option>
+            <option value="Otro">Otro</option>
+          </select>
+          <button class="btn btn-gray" type="button" id="btnAddDocente">Añadir</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:.4rem;">
+      <div id="docentesChips"></div>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:.7rem 0;">
+
+    <div>
+      <label>Días, horarios y sede</label>
+      <div style="display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:.4rem;">
+        <select id="daySelect" style="min-width:120px;">
+          <option value="">Día</option>
+          <option value="Lunes">Lunes</option>
+          <option value="Martes">Martes</option>
+          <option value="Miércoles">Miércoles</option>
+          <option value="Jueves">Jueves</option>
+          <option value="Viernes">Viernes</option>
+          <option value="Sábado">Sábado</option>
+        </select>
+        <input id="dayStart" type="time">
+        <input id="dayEnd" type="time">
+        <select id="dayCampus" style="min-width:170px;">
+          <option value="">Sede del día</option>
+          <option value="Ciudad Universitaria">Ciudad Universitaria</option>
+          <option value="Centro">Centro</option>
+          <option value="Virtual sincrónica">Virtual sincrónica</option>
+        </select>
+        <button class="btn btn-gray" type="button" id="btnAddDay">Agregar día</button>
+      </div>
+      <div id="daysChips"></div>
+      <div class="muted" style="margin-top:.2rem;">
+        Podés cargar hasta <strong>2 días por comisión</strong> (por ejemplo Lunes 11:30–14:45 en Ciudad Universitaria
+        y Miércoles 15:00–18:15 en Centro).
+      </div>
+    </div>
+
+    <div class="muted" style="margin-top:.7rem;">
+      Este horario se guarda en <code>/courseSections</code> y luego lo vamos a usar para que los estudiantes armen su agenda semanal.
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" type="button" id="btnDeleteSection" style="display:none;">Borrar horario</button>
+      <div class="modal-footer-right">
+        <button class="btn btn-gray" type="button" id="btnCancelSection">Cancelar</button>
+        <button class="btn btn-blue" type="button" id="btnSaveSection">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {
+  getFirestore, collection, doc, getDoc, getDocs,
+  addDoc, updateDoc, deleteDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA0i7hkXi5C-x3UwAEsh6FzRFqrFE5jpd8",
+  authDomain: "fcefyn-planner.firebaseapp.com",
+  projectId: "fcefyn-planner",
+  storageBucket: "fcefyn-planner.firebasestorage.app",
+  messagingSenderId: "713668406730",
+  appId: "1:713668406730:web:f41c459641bfdce0cd7333",
+  measurementId: "G-HLBVB8QHM8"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+let currentUser = null;
+
+/* ---------- estado modal horarios ---------- */
+let editingSectionId = null;
+let daysList = [];      // {day, start, end, campus}
+let docentesList = [];  // {name, role}
+
+/* ---------- helpers UI ---------- */
+const qs  = sel => document.querySelector(sel);
+
+/* ---------- navegación secciones ---------- */
+function setActiveNav(section){
+  const navUsers = qs("#navUsers");
+  const navSecs  = qs("#navSections");
+  const secUsers = qs("#section-users");
+  const secSecs  = qs("#section-sections");
+  const topTitle = qs("#topbarTitle");
+
+  navUsers.classList.toggle("active", section === "users");
+  navSecs.classList.toggle("active", section === "sections");
+
+  secUsers.classList.toggle("active", section === "users");
+  secSecs.classList.toggle("active", section === "sections");
+
+  topTitle.textContent = section === "users"
+    ? "Panel de administración — Usuarios"
+    : "Panel de administración — Horarios de materias";
+}
+
+function wireSidebar(){
+  qs("#navUsers").addEventListener("click", ()=> setActiveNav("users"));
+  qs("#navSections").addEventListener("click", ()=> setActiveNav("sections"));
+}
+
+/* ---------- sesión / acceso ---------- */
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.href = "app.html";
+    return;
+  }
+
+  const userRef = doc(db,"users",user.uid);
+  const snap = await getDoc(userRef);
+  if (!snap.exists() || snap.data().role !== "admin") {
+    window.location.href = "student.html";
+    return;
+  }
+
+  currentUser = user;
+  qs("#adminEmail").textContent = user.email || "—";
+
+  attachGlobalHandlers();
+  wireSidebar();
+  setActiveNav("users");
+
+  await Promise.all([loadUsers(), loadSections()]);
+});
+
+function attachGlobalHandlers(){
+  qs("#btnLogout").addEventListener("click", async () => {
+    try{
+      await signOut(auth);
+      window.location.href = "app.html";
+    }catch(e){
+      alert("Error al cerrar sesión: " + (e.message || e));
+    }
+  });
+
+  qs("#btnNewSection").addEventListener("click", () => openSectionModal(null));
+
+  qs("#btnCancelSection").addEventListener("click", closeSectionModal);
+  qs("#sectionModalBg").addEventListener("click", (e)=>{
+    if (e.target === qs("#sectionModalBg")) closeSectionModal();
+  });
+
+  qs("#btnAddDay").addEventListener("click", addDayToList);
+  qs("#btnAddDocente").addEventListener("click", addDocenteToList);
+  qs("#btnSaveSection").addEventListener("click", saveSection);
+  qs("#btnDeleteSection").addEventListener("click", deleteCurrentSection);
+
+  // acciones de tabla de horarios
+  qs("#sectionsTableBody").addEventListener("click", async (e)=>{
+    const id = e.target.getAttribute("data-id");
+    if (!id) return;
+    if (e.target.classList.contains("btn-edit-section")){
+      const ref = doc(db,"courseSections",id);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) return;
+      openSectionModal(id,snap.data());
+    } else if (e.target.classList.contains("btn-delete-section")){
+      if (!confirm("¿Borrar este horario y todos sus días?")) return;
+      await deleteDoc(doc(db,"courseSections",id));
+      await loadSections();
+    }
+  });
+}
+
+/* ---------- helpers suspensión ---------- */
+function nowMs(){ return Date.now(); }
+function getSuspendedUntilMs(data){
+  const v = data.suspendedUntil;
+  if (!v) return 0;
+  if (typeof v === "number") return v;
+  if (v && typeof v.toMillis === "function") return v.toMillis();
+  return 0;
+}
+function isSuspended(data){
+  const until = getSuspendedUntilMs(data);
+  return until > nowMs();
+}
+function fmtUntil(untilMs){
+  try{
+    const d = new Date(untilMs);
+    return d.toLocaleString("es-AR");
+  }catch(_){
+    return "";
+  }
+}
+function minutesLeft(untilMs){
+  const diff = untilMs - nowMs();
+  if (diff <= 0) return 0;
+  return Math.ceil(diff / 60000);
+}
+
+/* ---------- usuarios (CARDS) ---------- */
+async function loadUsers(){
+  const usersSnap = await getDocs(collection(db,"users"));
+  const cont = qs("#usersCards");
+  cont.innerHTML = "";
+
+  let total = 0, admins = 0, students = 0, suspended = 0;
+
+  usersSnap.forEach(d => {
+    total++;
+    const data = d.data();
+    const role = data.role || "student";
+
+    const untilMs = getSuspendedUntilMs(data);
+    const susp = isSuspended(data);
+
+    if (role === "admin") admins++;
+    else students++;
+
+    if (susp) suspended++;
+
+    const card = document.createElement("div");
+    card.className = "user-card";
+
+    const top = document.createElement("div");
+    top.className = "user-top";
+
+    const left = document.createElement("div");
+    const email = document.createElement("div");
+    email.className = "user-email";
+    email.textContent = data.email || "(sin correo)";
+    const name = document.createElement("div");
+    name.className = "user-name";
+    name.textContent = data.name || "—";
+    left.appendChild(email);
+    left.appendChild(name);
+
+    const pill = document.createElement("div");
+    pill.className = "pill " + (role === "admin" ? "admin" : "student");
+    pill.textContent = role === "admin" ? "Admin" : "Estudiante";
+
+    top.appendChild(left);
+    top.appendChild(pill);
+
+    const grid = document.createElement("div");
+    grid.className = "user-row";
+
+    // Rol select
+    const fRole = document.createElement("div");
+    fRole.className = "user-field";
+    const labR = document.createElement("label");
+    labR.textContent = "Rol";
+    const sel = document.createElement("select");
+    ["admin","student"].forEach(r=>{
+      const opt = document.createElement("option");
+      opt.value = r;
+      opt.textContent = r === "admin" ? "Admin" : "Estudiante";
+      if (r === role) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener("change", async ()=>{
+      await updateDoc(doc(db,"users",d.id),{ role: sel.value });
+      await loadUsers();
+    });
+    fRole.appendChild(labR);
+    fRole.appendChild(sel);
+
+    // Suspensión info
+    const fSusp = document.createElement("div");
+    fSusp.className = "user-field";
+    const labS = document.createElement("label");
+    labS.textContent = "Suspensión";
+    const vSusp = document.createElement("div");
+    vSusp.className = "value";
+
+    if (susp){
+      vSusp.textContent = `Activa (${minutesLeft(untilMs)} min) · hasta ${fmtUntil(untilMs)}`;
+    } else {
+      vSusp.textContent = "No suspendido";
+    }
+
+    fSusp.appendChild(labS);
+    fSusp.appendChild(vSusp);
+
+    grid.appendChild(fRole);
+    grid.appendChild(fSusp);
+
+    // Actions
+    const actions = document.createElement("div");
+    actions.className = "user-actions";
+
+    const btnSuspend = document.createElement("button");
+    btnSuspend.className = "btn btn-warn";
+    btnSuspend.textContent = "Suspender (min)";
+    btnSuspend.addEventListener("click", async ()=>{
+      const raw = prompt("¿Cuántos minutos querés suspender a este usuario?", "60");
+      if (raw === null) return; // cancelado
+      const mins = parseInt(String(raw).trim(), 10);
+      if (!Number.isFinite(mins) || mins <= 0){
+        alert("Ingresá un número válido de minutos (mayor que 0).");
+        return;
+      }
+      const until = Date.now() + mins*60000;
+
+      try{
+        await updateDoc(doc(db,"users",d.id),{
+          suspended: true,
+          suspendedUntil: until
+        });
+        await loadUsers();
+      }catch(e){
+        alert("Error al suspender: " + (e.message || e));
+      }
+    });
+
+    const btnUnsuspend = document.createElement("button");
+    btnUnsuspend.className = "btn btn-ok";
+    btnUnsuspend.textContent = "Quitar suspensión";
+    btnUnsuspend.addEventListener("click", async ()=>{
+      try{
+        await updateDoc(doc(db,"users",d.id),{
+          suspended: false,
+          suspendedUntil: 0
+        });
+        await loadUsers();
+      }catch(e){
+        alert("Error al quitar suspensión: " + (e.message || e));
+      }
+    });
+
+    // Chips de estado
+    const statusPill = document.createElement("div");
+    statusPill.className = "pill " + (susp ? "susp" : "");
+    statusPill.textContent = susp ? "Suspendido" : "Activo";
+
+    actions.appendChild(statusPill);
+    actions.appendChild(btnSuspend);
+    actions.appendChild(btnUnsuspend);
+
+    card.appendChild(top);
+    card.appendChild(grid);
+    card.appendChild(actions);
+
+    cont.appendChild(card);
+  });
+
+  qs("#metricUsersTotal").textContent = total.toString();
+  qs("#metricUsersDetail").textContent =
+    `Admin: ${admins} · Estudiantes: ${students} · Suspendidos: ${suspended}`;
+  qs("#badgeUsers").textContent = String(total);
+}
+
+/* ---------- horarios ---------- */
+async function loadSections(){
+  const snap = await getDocs(collection(db,"courseSections"));
+  const tbody = qs("#sectionsTableBody");
+  tbody.innerHTML = "";
+
+  let totalDocs = 0;
+  const subjectsSet = new Set();
+
+  snap.forEach(d =>{
+    totalDocs++;
+    const data = d.data();
+    const subject = data.subject || "—";
+    const commission = data.commission || "—";
+    const room = data.room || "—";
+    const campusDefault = data.campus || "—";
+    const titular = data.titular || "";
+    const docentesArr = Array.isArray(data.docentes) ? data.docentes : [];
+    const days = Array.isArray(data.days) ? data.days : [];
+
+    if (subject) subjectsSet.add(subject);
+
+    let docentesLabel = "";
+    if (titular) docentesLabel += "Titular: " + titular;
+    if (docentesArr.length){
+      const list = docentesArr.map(d0 => {
+        const n = d0.name || "";
+        const r = d0.role || "";
+        return r ? `${n} (${r})` : n;
+      }).join(", ");
+      docentesLabel += (docentesLabel ? " · " : "") + list;
+    }
+    if (!docentesLabel) docentesLabel = "—";
+
+    if (!days.length){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${subject}</td>
+        <td>${commission}</td>
+        <td>—</td>
+        <td>—</td>
+        <td>${campusDefault}</td>
+        <td>${room}</td>
+        <td>${docentesLabel}</td>
+        <td>
+          <button class="btn btn-outline btn-edit-section" data-id="${d.id}">Editar</button>
+          <button class="btn btn-danger btn-delete-section" data-id="${d.id}">Borrar</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    } else {
+      days.forEach((dayObj, idx)=>{
+        const tr = document.createElement("tr");
+        const campus = dayObj.campus || campusDefault || "—";
+        const horario = (dayObj.start || "") && (dayObj.end || "")
+          ? `${dayObj.start} – ${dayObj.end}` : "—";
+        tr.innerHTML = `
+          <td>${idx === 0 ? subject : ""}</td>
+          <td>${idx === 0 ? commission : ""}</td>
+          <td>${dayObj.day || "—"}</td>
+          <td>${horario}</td>
+          <td>${campus}</td>
+          <td>${idx === 0 ? room : ""}</td>
+          <td>${idx === 0 ? docentesLabel : ""}</td>
+          <td>
+            <button class="btn btn-outline btn-edit-section" data-id="${d.id}">Editar</button>
+            <button class="btn btn-danger btn-delete-section" data-id="${d.id}">Borrar</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  });
+
+  qs("#metricSectionsTotal").textContent = String(totalDocs);
+  qs("#metricSectionsDetail").textContent =
+    "Materias distintas: " + subjectsSet.size;
+  qs("#badgeSections").textContent = String(totalDocs);
+}
+
+/* ---------- modal horarios ---------- */
+function openSectionModal(id, data=null){
+  editingSectionId = id || null;
+  daysList = [];
+  docentesList = [];
+
+  qs("#sectionModalTitle").textContent = id ? "Editar horario" : "Nuevo horario";
+  qs("#btnDeleteSection").style.display = id ? "inline-flex" : "none";
+
+  qs("#secSubject").value    = data?.subject || "";
+  qs("#secCommission").value = data?.commission || "";
+  qs("#secDegree").value     = data?.degree || "";
+  qs("#secRoom").value       = data?.room || "";
+  qs("#secCampus").value     = data?.campus || "";
+  qs("#secHeadEmail").value  = data?.headEmail || "";
+  qs("#secTitular").value    = data?.titular || "";
+
+  if (Array.isArray(data?.docentes)){
+    docentesList = data.docentes.map(d => ({
+      name: d.name || "",
+      role: d.role || "Docente"
+    }));
+  }
+  if (Array.isArray(data?.days)){
+    daysList = data.days.map(d => ({
+      day: d.day || "",
+      start: d.start || "",
+      end: d.end || "",
+      campus: d.campus || ""
+    }));
+  }
+
+  renderDocentesChips();
+  renderDaysChips();
+
+  qs("#sectionModalBg").style.display = "flex";
+}
+
+function closeSectionModal(){
+  qs("#sectionModalBg").style.display = "none";
+  editingSectionId = null;
+  daysList = [];
+  docentesList = [];
+}
+
+/* docentes chips */
+function renderDocentesChips(){
+  const cont = qs("#docentesChips");
+  cont.innerHTML = "";
+  docentesList.forEach((d, idx)=>{
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.innerHTML = `
+      <span>${d.name} — ${d.role}</span>
+      <span class="chip-remove" data-idx="${idx}">✕</span>
+    `;
+    chip.querySelector(".chip-remove").addEventListener("click", ()=>{
+      docentesList.splice(idx,1);
+      renderDocentesChips();
+    });
+    cont.appendChild(chip);
+  });
+}
+
+function addDocenteToList(){
+  const name = qs("#docenteName").value.trim();
+  const role = qs("#docenteRole").value || "Docente";
+  if (!name){
+    alert("Ingresá el nombre del docente.");
+    return;
+  }
+  docentesList.push({ name, role });
+  qs("#docenteName").value = "";
+  renderDocentesChips();
+}
+
+/* days chips */
+function renderDaysChips(){
+  const cont = qs("#daysChips");
+  cont.innerHTML = "";
+  daysList.forEach((d, idx)=>{
+    const texto = `${d.day} ${d.start || ""}–${d.end || ""}${d.campus ? " · " + d.campus : ""}`;
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.innerHTML = `
+      <span>${texto}</span>
+      <span class="chip-remove" data-idx="${idx}">✕</span>
+    `;
+    chip.querySelector(".chip-remove").addEventListener("click", ()=>{
+      daysList.splice(idx,1);
+      renderDaysChips();
+    });
+    cont.appendChild(chip);
+  });
+}
+
+function addDayToList(){
+  const day    = qs("#daySelect").value;
+  const start  = qs("#dayStart").value;
+  const end    = qs("#dayEnd").value;
+  const campus = qs("#dayCampus").value || qs("#secCampus").value || "";
+
+  if (!day || !start || !end){
+    alert("Completá día, hora de inicio y fin.");
+    return;
+  }
+  if (start >= end){
+    alert("La hora de inicio debe ser menor que la de fin.");
+    return;
+  }
+  if (daysList.length >= 2){
+    alert("Sólo se permiten hasta 2 días por comisión.");
+    return;
+  }
+  if (daysList.some(d => d.day === day)){
+    alert("Ese día ya está cargado para esta comisión.");
+    return;
+  }
+
+  daysList.push({ day, start, end, campus });
+  renderDaysChips();
+
+  qs("#daySelect").value = "";
+  qs("#dayStart").value = "";
+  qs("#dayEnd").value = "";
+  qs("#dayCampus").value = "";
+}
+
+/* guardar / borrar horario */
+async function saveSection(){
+  const subject    = qs("#secSubject").value.trim();
+  const commission = qs("#secCommission").value.trim();
+  const degree     = qs("#secDegree").value.trim();
+  const room       = qs("#secRoom").value.trim();
+  const campus     = qs("#secCampus").value;
+  const headEmail  = qs("#secHeadEmail").value.trim();
+  const titular    = qs("#secTitular").value.trim();
+
+  if (!subject || !commission){
+    alert("Completá al menos la materia y la comisión.");
+    return;
+  }
+  if (!daysList.length){
+    alert("Cargá al menos un día y horario.");
+    return;
+  }
+
+  const payload = {
+    subject,
+    commission,
+    degree: degree || "",
+    room: room || "",
+    campus: campus || "",
+    headEmail: headEmail || "",
+    titular: titular || "",
+    docentes: docentesList,
+    days: daysList,
+    updatedAt: serverTimestamp()
+  };
+
+  try{
+    if (editingSectionId){
+      await updateDoc(doc(db,"courseSections",editingSectionId), payload);
+    } else {
+      payload.createdAt = serverTimestamp();
+      await addDoc(collection(db,"courseSections"), payload);
+    }
+    closeSectionModal();
+    await loadSections();
+  }catch(e){
+    alert("Error al guardar horario: " + (e.message || e));
+  }
+}
+
+async function deleteCurrentSection(){
+  if (!editingSectionId) return;
+  if (!confirm("¿Seguro que querés borrar este horario?")) return;
+  try{
+    await deleteDoc(doc(db,"courseSections",editingSectionId));
+    closeSectionModal();
+    await loadSections();
+  }catch(e){
+    alert("Error al borrar horario: " + (e.message || e));
+  }
+}
+</script>
+</body>
+</html>
